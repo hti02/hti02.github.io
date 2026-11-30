@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster Dump Truck</title>
+<meta name="description" content="Monster Dump Truck. A hand-built, four-wheel-drive remote dump truck. 95 parts, one sheet of steel, six engineers. One of one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a black workshop floor. One huge stencil wordmark, an orange safety stripe as the only accent,
+   and a single orchestrated moment: the truck assembles itself as you scroll. Single theme by choice. */
+:root{
+  color-scheme:dark;
+  --ink:#0a0908;          /* page black, slightly warm */
+  --plate:#15130f;        /* raised steel plate */
+  --rule:#2a2620;         /* hairlines */
+  --text:#f3efe8;         /* warm white */
+  --mute:#9a9388;         /* secondary text */
+  --hot:#ff6a13;          /* bed orange */
+  --hot2:#ffa040;         /* gradient partner */
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --label:"Barlow Condensed","Arial Narrow",sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gut:clamp(16px,4vw,56px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:var(--ink)}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:900;line-height:.9;text-transform:uppercase;text-wrap:balance;letter-spacing:.005em}
+h2{font-size:clamp(44px,8vw,112px)}
+h3{font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1}
+.eyebrow{font-family:var(--label);font-weight:600;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--hot)}
+.lede{color:var(--mute);max-width:56ch;font-size:clamp(17px,1.5vw,20px)}
+.wrap{padding:0 var(--gut);max-width:1320px;margin:0 auto}
+section{padding:clamp(72px,11vw,150px) 0}
+.num{font-variant-numeric:tabular-nums}
+.grad{background:linear-gradient(100deg,var(--hot2),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* progress + nav */
+#bar{position:fixed;inset:0 auto auto 0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--hot2),var(--hot));z-index:60}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--gut);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.solid{background:rgba(10,9,8,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--rule)}
+.logo{font-family:var(--display);font-weight:900;font-size:28px;letter-spacing:.04em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;background:repeating-linear-gradient(-45deg,var(--hot) 0 5px,var(--ink) 5px 10px);display:block}
+nav ul{display:flex;gap:28px;list-style:none;padding:0;font-family:var(--label);font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:14px}
+nav ul a{text-decoration:none;color:var(--mute);transition:color .2s}
+nav ul a:hover{color:var(--text)}
+@media (max-width:820px){nav ul{display:none}}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--label);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:15px;text-decoration:none;border:0;cursor:pointer;padding:14px 22px;background:var(--hot);color:#140a02;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);transition:transform .2s,background .2s}
+.btn:hover{background:var(--hot2);transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--text);box-shadow:inset 0 0 0 1px var(--rule);clip-path:none}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--hot);background:transparent}
+.btn.sm{padding:10px 16px;font-size:13px}
+
+/* hero */
+.hero{position:relative;padding:0;min-height:min(100svh,900px);display:grid;align-items:end;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background:url(img/hero.webp) center 60%/cover;transform:scale(1.08);will-change:transform}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,8,.72) 0%,rgba(10,9,8,.15) 38%,rgba(10,9,8,.55) 70%,var(--ink) 100%)}
+.hero .in{position:relative;z-index:2;padding:120px var(--gut) clamp(28px,5vw,60px);max-width:1320px;margin:0 auto;width:100%}
+.word{font-size:clamp(84px,23.5vw,400px);line-height:.78;letter-spacing:-.012em;margin-left:-.04em;display:flex;overflow:hidden;padding-top:.06em}
+.word span{display:inline-block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*60ms)}
+@keyframes rise{from{transform:translateY(60%) skewY(6deg)}to{transform:none}}
+.sub{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px;margin-top:clamp(14px,2vw,26px)}
+.sub h1{font-size:clamp(30px,5.2vw,78px);-webkit-text-stroke:1.5px var(--text);color:transparent;letter-spacing:.02em}
+.sub p{max-width:38ch;color:var(--text)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+
+/* ticker */
+.ticker{border-block:1px solid var(--rule);overflow:hidden;background:var(--plate)}
+.ticker div{display:flex;gap:48px;width:max-content;padding:16px 0;animation:slide 38s linear infinite;font-family:var(--display);font-weight:800;font-size:26px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.ticker b{color:var(--hot);font-weight:900}
+.ticker span::after{content:"";display:inline-block;width:10px;height:10px;background:var(--hot);margin-left:48px;transform:rotate(45deg) translateY(-3px)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* scroll assembly */
+#build{padding:0;height:620vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ink)}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+#realTruck{position:absolute;left:60%;top:46%;width:min(48vw,92vh);max-width:none;transform:translate(-50%,-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 50px 60px rgba(0,0,0,.8))}
+#realGlow{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(40% 40% at 60% 50%,rgba(255,106,19,.22),transparent 70%),radial-gradient(30% 8% at 60% 80%,rgba(0,0,0,.9),transparent 70%)}
+@media (max-width:760px){#realTruck{left:50%;top:38%;width:92vw}}
+.stage .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,9,8,.55),transparent 46%),linear-gradient(0deg,rgba(10,9,8,.6),transparent 30%);pointer-events:none}
+.steps{position:absolute;left:var(--gut);bottom:clamp(28px,7vh,80px);right:var(--gut);max-width:560px}
+.step{pointer-events:none;position:absolute;left:0;bottom:0;opacity:0;transform:translateY(26px);transition:opacity .45s,transform .45s;background:rgba(10,9,8,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-left:4px solid var(--hot);padding:22px 24px 24px;width:100%}
+.step.on{opacity:1;transform:none}
+.step .n{font-family:var(--label);letter-spacing:.2em;font-size:13px;color:var(--hot);font-weight:600}
+.step h3{font-size:clamp(34px,5vw,60px);margin:6px 0 8px}
+.step p{color:#d2ccc2}
+.meter{position:absolute;right:var(--gut);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;align-items:center}
+.meter i{width:3px;height:34px;background:rgba(255,255,255,.25);display:block;transition:background .3s,height .3s}
+.meter i.on{background:var(--hot);height:54px}
+.stage .tag{position:absolute;top:84px;left:var(--gut);background:rgba(10,9,8,.7);padding:6px 10px}
+.scrollhint{position:absolute;bottom:18px;right:var(--gut);font-family:var(--label);letter-spacing:.2em;font-size:12px;text-transform:uppercase;color:#fff;background:rgba(10,9,8,.7);padding:6px 10px}
+
+/* spec plate */
+.specs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);margin-top:48px}
+.specs div{padding:28px 22px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-width:0}
+.specs strong{display:block;font-family:var(--display);font-weight:900;font-size:clamp(46px,6vw,84px);line-height:.9}
+.specs small{font-family:var(--label);letter-spacing:.16em;text-transform:uppercase;font-size:13px;color:var(--mute);font-weight:600}
+.specs u{text-decoration:none;font-size:.42em;color:var(--hot);margin-left:.12em}
+@media (max-width:900px){.specs{grid-template-columns:repeat(2,1fr)}}
+
+/* features */
+.feat{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;margin-top:clamp(56px,8vw,110px)}
+.feat:nth-of-type(even) .pic{order:2}
+.feat .pic{position:relative;overflow:hidden;aspect-ratio:16/10;background:var(--plate)}
+.feat .pic img{width:100%;height:115%;object-fit:cover;will-change:transform}
+.feat .pic::after{content:attr(data-tag);position:absolute;left:0;bottom:0;background:var(--hot);color:#140a02;font-family:var(--label);font-weight:600;letter-spacing:.16em;font-size:12px;text-transform:uppercase;padding:6px 12px}
+.feat h3{font-size:clamp(40px,5.4vw,76px);font-weight:900;margin:10px 0 14px}
+.feat p{color:var(--mute);max-width:46ch}
+.feat dl{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.feat dt{font-family:var(--label);letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--mute);font-weight:600}
+.feat dd{font-family:var(--display);font-weight:800;font-size:30px;line-height:1}
+@media (max-width:860px){.feat{grid-template-columns:1fr}.feat:nth-of-type(even) .pic{order:0}}
+
+/* gap test, drawn to scale: 1 px = 1 mm at 340 px wide */
+.gapbox{margin-top:24px;border:1px solid var(--rule);padding:18px;max-width:440px}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.seg button{font-family:var(--label);font-weight:600;letter-spacing:.12em;font-size:14px;background:none;border:0;color:var(--mute);padding:9px 16px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--hot);color:#140a02}
+.rig{position:relative;height:150px;margin-top:16px;--g:50px}
+.rig .wheel{position:absolute;left:50%;bottom:44px;width:170px;height:170px;border-radius:50%;transform:translateX(-50%) scale(.62);transform-origin:50% 100%;border:16px solid #26221d;background:radial-gradient(circle,#0a0908 0 22%,#3a342c 23% 27%,#15130f 28%);box-shadow:0 0 0 3px #0a0908}
+.rig .gnd{position:absolute;bottom:0;height:44px;background:repeating-linear-gradient(-45deg,#221e19 0 6px,#1a1713 6px 12px);border-top:2px solid var(--hot);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.rig .gnd.l{left:0;width:calc(50% - var(--g)*.62/2)}
+.rig .gnd.r{right:0;width:calc(50% - var(--g)*.62/2)}
+.rig output{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-family:var(--label);font-weight:600;letter-spacing:.1em;font-size:13px;color:var(--hot)}
+.gapbox small{display:block;color:var(--mute);font-size:13px;margin-top:10px}
+
+/* guard cards */
+.guards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.guard{background:var(--plate);border:1px solid var(--rule);overflow:hidden;transition:transform .3s,border-color .3s;min-width:0}
+.guard:hover{transform:translateY(-6px);border-color:var(--hot)}
+.guard img{aspect-ratio:4/3;object-fit:cover;width:100%}
+.guard .t{padding:18px}
+.guard h3{font-size:28px}
+.guard p{color:var(--mute);font-size:15px;margin-top:8px}
+.guard b{color:var(--hot);font-weight:600}
+@media (max-width:1000px){.guards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.guards{grid-template-columns:1fr}}
+
+/* lights */
+.lights{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center}
+.ledmap{background:var(--plate);border:1px solid var(--rule);padding:26px;display:grid;gap:22px}
+.ledrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ledrow span{font-family:var(--label);letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--mute);font-weight:600}
+.leds{display:flex;gap:12px}
+.led{width:22px;height:22px;border-radius:50%;animation:blink 2.4s infinite;animation-delay:calc(var(--d)*.2s)}
+.led.a{background:#ffab1a;box-shadow:0 0 18px #ffab1a}
+.led.w{background:#fff;box-shadow:0 0 18px #fff}
+.led.r{background:#ff2b1c;box-shadow:0 0 18px #ff2b1c}
+@keyframes blink{0%,60%,100%{opacity:1}70%,90%{opacity:.25}}
+@media (max-width:860px){.lights{grid-template-columns:1fr}}
+
+/* control */
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:44px}
+.ctrl figure{position:relative;overflow:hidden;background:var(--plate);min-width:0}
+.ctrl img{width:100%;aspect-ratio:16/10;object-fit:cover;transition:transform .8s}
+.ctrl figure:hover img{transform:scale(1.05)}
+.ctrl figcaption{position:absolute;inset:auto 0 0 0;padding:60px 22px 20px;background:linear-gradient(0deg,rgba(10,9,8,.92),transparent)}
+.ctrl figcaption p{color:#d2ccc2;font-size:15px;max-width:40ch;margin-top:6px}
+@media (max-width:760px){.ctrl{grid-template-columns:1fr}}
+
+/* process */
+.made{position:relative;background:linear-gradient(0deg,var(--ink),rgba(10,9,8,.72) 40%,var(--ink)),url(img/weld.webp) center/cover}
+.chain{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px;counter-reset:s}
+.chain li{list-style:none;counter-increment:s;font-family:var(--display);font-weight:800;font-size:clamp(24px,3vw,40px);text-transform:uppercase;padding:14px 20px;border:1px solid var(--rule);background:rgba(21,19,15,.8);display:flex;align-items:baseline;gap:12px;transition:background .25s,color .25s,border-color .25s}
+.chain li::before{content:counter(s,decimal-leading-zero);font-family:var(--label);font-size:13px;letter-spacing:.14em;color:var(--hot)}
+.chain li:hover{background:var(--hot);color:#140a02;border-color:var(--hot)}
+.chain li:hover::before{color:#140a02}
+
+/* team */
+.team{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:48px}
+.eng{position:relative;overflow:hidden;background:var(--plate);min-width:0}
+.eng img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .5s,transform .7s}
+.eng:hover img{filter:none;transform:scale(1.04)}
+.eng div{position:absolute;inset:auto 0 0 0;padding:44px 14px 14px;background:linear-gradient(0deg,rgba(10,9,8,.95),transparent)}
+.eng h3{font-size:clamp(22px,2vw,28px)}
+.eng p{font-family:var(--label);letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--hot);font-weight:600;margin-top:4px}
+.eng::after{content:"";position:absolute;left:0;top:0;height:4px;width:100%;background:var(--hot);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s}
+.eng:hover::after{transform:none}
+@media (max-width:1100px){.team{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.team{grid-template-columns:repeat(2,1fr)}}
+
+/* buy */
+.buy{background:radial-gradient(60% 70% at 28% 50%,#2a1a0c 0,transparent 70%),var(--ink);border-top:1px solid var(--rule)}
+.buy .g{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,70px);align-items:center}
+.buy img{filter:drop-shadow(0 40px 50px rgba(0,0,0,.7));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px) rotate(-1deg)}}
+.price{font-family:var(--display);font-weight:900;font-size:clamp(96px,15vw,220px);line-height:.8;margin:14px 0 18px}
+.buy ul{list-style:none;padding:0;display:grid;gap:8px;margin:20px 0 26px;color:#d2ccc2}
+.buy li::before{content:"";display:inline-block;width:8px;height:8px;background:var(--hot);margin-right:12px;transform:rotate(45deg) translateY(-2px)}
+@media (max-width:860px){.buy .g{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--rule);padding:44px 0 60px;color:var(--mute);font-size:14px}
+footer .f{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:end}
+footer .logo{font-size:44px;color:var(--text)}
+
+/* order sheet */
+dialog{border:1px solid var(--rule);background:var(--plate);color:var(--text);padding:0;max-width:min(480px,calc(100vw - 32px));width:100%;margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+dialog form{padding:28px;display:grid;gap:14px}
+dialog h3{font-size:44px;font-weight:900}
+label{font-family:var(--label);letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--mute);font-weight:600;display:grid;gap:6px}
+input,select{font:inherit;color:var(--text);background:var(--ink);border:1px solid var(--rule);padding:12px}
+input:focus,select:focus{outline:2px solid var(--hot);outline-offset:0}
+.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.note{color:var(--mute);font-size:13px}
+#done{padding:28px;display:none}
+#done p{color:#d2ccc2;margin:10px 0 18px}
+
+
+/* report sections */
+.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:44px;counter-reset:st}
+.stage-c{background:var(--plate);border:1px solid var(--rule);padding:22px 18px;min-width:0;counter-increment:st;transition:border-color .3s,transform .3s}
+.stage-c:hover{border-color:var(--hot);transform:translateY(-4px)}
+.stage-c::before{content:"Stage " counter(st);font-family:var(--label);letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--hot);font-weight:600}
+.stage-c h3{font-size:30px;margin:8px 0}
+.stage-c p{color:var(--mute);font-size:15px}
+@media (max-width:1000px){.stages{grid-template-columns:repeat(2,1fr)}}
+.limit{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:baseline;margin-top:34px;padding-top:26px;border-top:1px solid var(--rule)}
+.limit b{font-family:var(--display);font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:1}
+.limit span{font-family:var(--label);letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--mute);font-weight:600;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:start;margin-top:48px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.tblw{overflow-x:auto;border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--label);letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:var(--hot);font-weight:600;background:var(--plate)}
+td:first-child{font-weight:600;color:var(--text)}
+td{color:#cfc8bd}
+td.q{font-family:var(--display);font-weight:800;font-size:22px;color:var(--hot);white-space:nowrap}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(255,106,19,.07)}
+.packs{display:grid;gap:12px}
+.pack{border:1px solid var(--rule);background:var(--plate);padding:22px}
+.pack h3{font-size:34px}
+.pack p{color:var(--mute);font-size:15px;margin-top:6px}
+.cells{display:flex;gap:6px;margin:14px 0 4px}
+.cells i{width:26px;height:46px;border-radius:4px;background:linear-gradient(180deg,var(--hot2),var(--hot));position:relative;display:block}
+.cells i::before{content:"";position:absolute;left:8px;top:-4px;width:10px;height:4px;background:var(--hot2);border-radius:2px 2px 0 0}
+.cells.e i{background:linear-gradient(180deg,#e9e3d8,#a59e92)}.cells.e i::before{background:#e9e3d8}
+.plan{background:var(--plate);border:1px solid var(--rule);padding:14px;margin-top:44px}
+.plan img{width:100%;filter:invert(1) hue-rotate(180deg) contrast(1.05);mix-blend-mode:screen}
+.plan figcaption{display:flex;flex-wrap:wrap;gap:8px 32px;padding:14px 6px 4px;font-family:var(--label);letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--mute);font-weight:600}
+.plan figcaption b{color:var(--hot)}
+.proc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;counter-reset:s;padding:0}
+.proc li{list-style:none;counter-increment:s;border:1px solid var(--rule);background:rgba(21,19,15,.86);padding:22px;transition:border-color .25s,transform .25s;min-width:0}
+.proc li:hover{border-color:var(--hot);transform:translateY(-4px)}
+.proc li::before{content:counter(s,decimal-leading-zero);font-family:var(--label);font-size:13px;letter-spacing:.16em;color:var(--hot);font-weight:600}
+.proc h3{font-size:34px;margin:6px 0 8px}
+.proc p{color:#cfc8bd;font-size:15px}
+@media (max-width:900px){.proc{grid-template-columns:1fr 1fr}}@media (max-width:560px){.proc{grid-template-columns:1fr}}
+.bom{display:flex;height:64px;margin-top:18px;gap:3px}
+.bom div{display:flex;flex-direction:column;justify-content:center;padding:0 12px;min-width:0;font-family:var(--label);letter-spacing:.1em;text-transform:uppercase;font-size:12px;font-weight:600;color:#140a02;overflow:hidden;white-space:nowrap}
+.bom b{font-family:var(--display);font-size:26px;line-height:1;font-weight:900}
+.hexs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+.hx{border:1px solid var(--rule);background:var(--plate);padding:24px;position:relative;min-width:0}
+.hx em{font-style:normal;font-family:var(--label);letter-spacing:.16em;text-transform:uppercase;font-size:12px;font-weight:600;padding:4px 10px;display:inline-block}
+.hx.bad em{background:#3a1410;color:#ff8f7d}.hx.ok em{background:var(--hot);color:#140a02}.hx.ok{border-color:var(--hot)}
+.hx h3{font-size:36px;margin:12px 0 8px}.hx p{color:#cfc8bd;font-size:15px}
+@media (max-width:860px){.hexs{grid-template-columns:1fr}}
+.fix{margin-top:44px;border-top:1px solid var(--rule)}
+.fix details{border-bottom:1px solid var(--rule)}
+.fix summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:18px 4px;font-family:var(--display);font-weight:800;font-size:clamp(24px,2.8vw,36px);text-transform:uppercase;line-height:1}
+.fix summary::-webkit-details-marker{display:none}
+.fix summary span{font-family:var(--label);font-size:13px;letter-spacing:.16em;color:var(--hot);font-weight:600}
+.fix summary::after{content:"+";font-family:var(--body);font-weight:400;color:var(--hot);font-size:30px;transition:transform .25s}
+.fix details[open] summary::after{transform:rotate(45deg)}
+.fix summary:hover{color:var(--hot2)}
+.fix .a{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;padding:0 4px 22px 70px}
+.fix .a p{color:#cfc8bd;font-size:16px}.fix .a b{display:block;font-family:var(--label);letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:4px}
+@media (max-width:700px){.fix .a{grid-template-columns:1fr;padding-left:4px}}
+.less{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px}
+.less div{border-top:3px solid var(--hot);background:var(--plate);padding:22px;min-width:0}
+.less h3{font-size:28px;margin-bottom:8px}.less p{color:#cfc8bd;font-size:15px}
+@media (max-width:900px){.less{grid-template-columns:1fr 1fr}}@media (max-width:560px){.less{grid-template-columns:1fr}}
+.big{margin-top:14px;border:1px solid var(--hot);padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,56px);background:linear-gradient(120deg,rgba(255,106,19,.12),transparent 60%)}
+.big ol{padding-left:20px;color:#e2dcd2;display:grid;gap:10px}
+@media (max-width:860px){.big{grid-template-columns:1fr}}
+.photos{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-top:44px}
+.photos figure{position:relative;overflow:hidden;background:var(--plate);min-width:0}
+.photos img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .8s}
+.photos figure:hover img{transform:scale(1.05)}
+.photos figcaption{position:absolute;left:0;bottom:0;background:rgba(10,9,8,.82);padding:8px 12px;font-family:var(--label);letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:600}
+@media (max-width:860px){.photos{grid-template-columns:1fr}}
+
+/* reveal: starts visible, settles into place */
+.rv{opacity:.35;transform:translateY(28px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .word span,.ticker div,.led,.buy img{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<nav id="nav">
+  <a class="logo" href="#top"><i></i>MONSTER</a>
+  <ul>
+    <li><a href="#build">Assembly</a></li>
+    <li><a href="#machine">Machine</a></li>
+    <li><a href="#inside">Inside</a></li>
+    <li><a href="#made">Build</a></li>
+    <li><a href="#control">Control</a></li>
+    <li><a href="#team">Engineers</a></li>
+  </ul>
+  <button class="btn sm" data-buy>Buy now</button>
+</nav>
+
+<header class="hero" id="top">
+  <div class="bg" id="heroBg"></div>
+  <div class="in">
+    <p class="eyebrow">Group I · MECH 421 · American University of Beirut</p>
+    <div class="word" aria-label="Monster"><span style="--i:0">M</span><span style="--i:1">O</span><span style="--i:2">N</span><span style="--i:3">S</span><span style="--i:4">T</span><span style="--i:5">E</span><span style="--i:6">R</span></div>
+    <div class="sub">
+      <h1>Dump Truck</h1>
+      <div>
+        <p>One sheet of steel. Ninety-five parts. Six engineers. A four-wheel-drive dump truck built by hand, and there is only one.</p>
+        <div class="cta">
+          <button class="btn" data-buy>Buy now · $499</button>
+          <a class="btn ghost" href="#build">Watch it build itself</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<section id="build" aria-label="Assembly, from parts to truck">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div id="realGlow"></div>
+    <img id="realTruck" src="img/real.webp" alt="The finished Monster Dump Truck, loaded with sand">
+    <p class="eyebrow tag">Assembly · scroll to build</p>
+    <div class="steps">
+      <div class="step on"><span class="n">01 / 05</span><h3>One sheet of steel</h3><p>1000 × 480 mm, 1.5 mm thick. All 39 steel pieces are nested on it, exactly as they went to the CNC.</p></div>
+      <div class="step"><span class="n">02 / 05</span><h3><span class="grad">39</span> pieces cut free</h3><p>Tray, bulkheads, towers, swing arms, decks and pod discs lift out. Only 44% of the sheet is used.</p></div>
+      <div class="step"><span class="n">03 / 05</span><h3>Bent. Welded.</h3><p>The tray folds up, the plates find their places and the frame becomes one rigid chassis.</p></div>
+      <div class="step"><span class="n">04 / 05</span><h3><span class="grad">95</span> parts</h3><p>Four motors, metal hexes, shocks and 170 mm wheels go on. Then the electronics drop between the decks.</p></div>
+      <div class="step"><span class="n">05 / 05</span><h3>The <span class="grad">real</span> thing</h3><p>Bed and cab on, eleven LEDs lit. 439 × 248 mm of steel, loaded and ready for the sand.</p></div>
+    </div>
+    <div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <span class="scrollhint" id="pct">0%</span>
+  </div>
+</section>
+
+
+<section id="brief">
+  <div class="wrap">
+    <p class="eyebrow rv">The brief</p>
+    <h2 class="rv">Built to win<br><span class="grad">five stages.</span></h2>
+    <p class="lede rv" style="margin-top:18px">MECH 421 asks every team of six to design, build and race a dump truck made with real manufacturing processes: material removal, CNC, welding, bolting, coating and 3D printing. Ours was designed around the hardest stage.</p>
+    <div class="stages">
+      <div class="stage-c rv"><h3>Transport</h3><p>Drive a course of turns, ramps and rough ground carrying a 2 kg load.</p></div>
+      <div class="stage-c rv"><h3>Gap</h3><p>Cross a 10 cm gap. Gaps of 5, 10 and 15 cm earn bonus points.</p></div>
+      <div class="stage-c rv"><h3>Dumping</h3><p>Stop in the target zone, empty the load and bring the bed back down.</p></div>
+      <div class="stage-c rv"><h3>Precision</h3><p>Dump into a large, medium or small target.</p></div>
+      <div class="stage-c rv"><h3>Efficiency</h3><p>Low mass, high payload-to-mass ratio and a fast time.</p></div>
+    </div>
+    <div class="limit rv">
+      <div><span>Size limit</span><b>450 × 250 mm</b></div>
+      <div><span>Monster</span><b class="grad">439 × 248 mm</b></div>
+      <div><span>Biggest bonus gap</span><b>150 mm</b></div>
+      <div><span>Our wheels</span><b class="grad">170 mm</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="machine">
+  <div class="wrap">
+    <p class="eyebrow rv">The machine</p>
+    <h2 class="rv">Small truck.<br><span class="grad">Serious numbers.</span></h2>
+    <div class="specs rv">
+      <div><strong class="num" data-n="95">95</strong><small>Parts</small></div>
+      <div><strong class="num"><span data-n="1.5" data-d="1">1.5</span><u>mm</u></strong><small>Steel sheet</small></div>
+      <div><strong class="num"><span data-n="4">4</span><u>× 24 V</u></strong><small>Motors, 120 rpm each</small></div>
+      <div><strong class="num"><span data-n="2">2</span><u>kg</u></strong><small>Payload</small></div>
+      <div><strong class="num"><span data-n="44.5" data-d="1">44.5</span><u>°</u></strong><small>Dump angle</small></div>
+      <div><strong class="num"><span data-n="170">170</span><u>mm</u></strong><small>Paddle tyres, 80 mm wide</small></div>
+      <div><strong class="num"><span data-n="54">54</span><u>mm</u></strong><small>Left-wheel offset</small></div>
+      <div><strong class="num" data-n="11">11</strong><small>LEDs, 4 light modes</small></div>
+    </div>
+
+    <article class="feat rv">
+      <div class="pic" data-tag="Turbo mode"><img src="img/turbo.webp" alt="The truck powering out of deep sand, throwing dust" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">Drive</p>
+        <h3>When it gets tough, <span class="grad">turbo.</span></h3>
+        <p>Four 37GB-545 gear motors, one on every wheel, steering like a tank. Our first 12 V motors could drive on the flat but could not pull the truck out of the gap, so all four were replaced with 24 V units. When the sand gets deep, turbo mode sends everything they have.</p>
+        <dl><div><dt>Drive</dt><dd>4 × 4</dd></div><div><dt>Motors</dt><dd>24 V · 120 rpm</dd></div><div><dt>Steering</dt><dd>Tank</dd></div></dl>
+      </div>
+    </article>
+
+    <article class="feat rv">
+      <div class="pic" data-tag="Gap crossing"><img src="img/gap.webp" alt="The truck crossing a gap in the sand with water bottles in its bed" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">Stability</p>
+        <h3>Mind the gap. <span class="grad">It doesn't.</span></h3>
+        <p>The plan was simple: use wheels bigger than the gap. After more than 20 shops in Lebanon had nothing above 15 cm, we imported HPI Racing Sand Buster paddle wheels. The left axles also sit 54 mm behind the right ones, so the wheels enter the gap one at a time and three always carry the truck.</p>
+        <div class="gapbox">
+          <div class="seg" role="group" aria-label="Gap width">
+            <button type="button" aria-pressed="true" data-g="50">5 cm</button><button type="button" aria-pressed="false" data-g="100">10 cm</button><button type="button" aria-pressed="false" data-g="150">15 cm</button>
+          </div>
+          <div class="rig" id="rig"><div class="wheel"></div><div class="gnd l"></div><div class="gnd r"></div><output id="gapOut">50 mm gap</output></div>
+          <small>Drawn to scale: a 170 mm tyre over the three gaps we tested.</small>
+        </div>
+      </div>
+    </article>
+
+    <article class="feat rv">
+      <div class="pic" data-tag="Powered dump bed"><img src="img/dump.webp" alt="The orange bed tipped up on its actuator" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">Payload</p>
+        <h3>Tips to <span class="grad">44.5°</span></h3>
+        <p>The 3D-printed bed is hinged at the rear and pushed up by an HY05-50 linear actuator. It holds its position when stopped and lifts more than 9 kg, far beyond the 2 kg payload. At 44.5 degrees everything comes out, then the bed comes back down.</p>
+        <dl><div><dt>Payload</dt><dd>2 kg</dd></div><div><dt>Actuator</dt><dd>12 V · 9 kg+</dd></div><div><dt>Hinge</dt><dd>Rear</dd></div></dl>
+      </div>
+    </article>
+
+    <article class="feat rv">
+      <div class="pic" data-tag="Underside"><img src="img/under.webp" alt="Underside of the truck showing offset axles and wiring" loading="lazy"></div>
+      <div>
+        <p class="eyebrow">Chassis</p>
+        <h3>Look <span class="grad">underneath.</span></h3>
+        <p>Each wheel rides on its own swing arm with a coil-over shock: 130 mm at the rear, 105 mm at the front. When a wheel drops into the gap, its shock pushes it back onto the ground. The offset also solved a packaging problem: the left and right motors sit side by side instead of pointing at each other.</p>
+        <dl><div><dt>Shocks</dt><dd>130 / 105 mm</dd></div><div><dt>Offset</dt><dd>54 mm</dd></div><div><dt>Wheel hub</dt><dd>24 mm hex</dd></div></dl>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="lights" style="background:var(--plate);border-block:1px solid var(--rule)">
+  <div class="wrap lights">
+    <div class="rv">
+      <p class="eyebrow">Day or night</p>
+      <h2>Eleven lights.<br><span class="grad">Four modes.</span></h2>
+      <p class="lede" style="margin-top:18px">Headlights and indicators under the cab visor, two amber beacons on the roof and a full rear cluster. Switch between four light modes from the remote.</p>
+      <div class="ledmap" style="margin-top:28px">
+        <div class="ledrow"><span>Roof beacons</span><div class="leds"><i class="led a" style="--d:0"></i><i class="led a" style="--d:3"></i></div></div>
+        <div class="ledrow"><span>Cab front</span><div class="leds"><i class="led a" style="--d:1"></i><i class="led w" style="--d:0"></i><i class="led w" style="--d:0"></i><i class="led a" style="--d:1"></i></div></div>
+        <div class="ledrow"><span>Rear plate</span><div class="leds"><i class="led r" style="--d:2"></i><i class="led a" style="--d:4"></i><i class="led w" style="--d:0"></i><i class="led a" style="--d:4"></i><i class="led r" style="--d:2"></i></div></div>
+      </div>
+    </div>
+    <div class="feat rv" style="margin:0;display:block"><div class="pic" data-tag="After dark" style="aspect-ratio:4/3"><img src="img/lights.webp" alt="The truck at night with its beacon and rear lights on" loading="lazy"></div></div>
+  </div>
+</section>
+
+<section id="guard">
+  <div class="wrap">
+    <p class="eyebrow rv">It protects itself</p>
+    <h2 class="rv">It sees.<br>It senses.<br><span class="grad">It stops.</span></h2>
+    <div class="guards">
+      <div class="guard rv"><img src="img/sonar.webp" alt="The truck stopped in front of a wooden crate" loading="lazy"><div class="t"><h3>Sonar auto-brake</h3><p>Two sonar eyes watch the road. It slows at <b>45 cm</b> and stops at <b>15 cm</b>.</p></div></div>
+      <div class="guard rv"><img src="img/edge.webp" alt="The truck stopped at the edge of a drop" loading="lazy"><div class="t"><h3>Edge detection</h3><p>If the ground ahead disappears, the truck stops before the wheels do.</p></div></div>
+      <div class="guard rv"><img src="img/tilt.webp" alt="The truck on a steep sand slope at night" loading="lazy"><div class="t"><h3>Tilt protection</h3><p>It warns at <b>15°</b> and cuts in at <b>35°</b>, before a slope can roll it.</p></div></div>
+      <div class="guard rv"><img src="img/remote.webp" alt="A hand on the remote control" loading="lazy"><div class="t"><h3>Signal-loss failsafe</h3><p>Lose the link and it stops by itself, wherever it is.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="control" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow rv">Control</p>
+    <h2 class="rv">In your hand.<br><span class="grad">Or on your phone.</span></h2>
+    <div class="ctrl">
+      <figure class="rv"><img src="img/remote.webp" alt="The handheld remote with joystick and red buttons" loading="lazy"><figcaption><h3>The remote</h3><p>A HotRC DS600 six-channel remote. Drive, turbo, dump bed and light modes, all under one thumb.</p></figcaption></figure>
+      <figure class="rv"><img src="img/phone.webp" alt="A phone showing the control screen with the truck behind it" loading="lazy"><figcaption><h3>Wi-Fi phone control</h3><p>A Seeed XIAO ESP32-C3 on board lets you connect over Wi-Fi and drive from your phone.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+
+<section id="inside" style="background:var(--plate);border-block:1px solid var(--rule)">
+  <div class="wrap">
+    <p class="eyebrow rv">Under the decks</p>
+    <h2 class="rv">One brain.<br><span class="grad">Nine cells.</span></h2>
+    <p class="lede rv" style="margin-top:18px">The remote talks to the receiver, an Arduino Mega reads it and sends speed and direction to two motor drivers and the bed actuator. We chose the Mega because the Uno ran out of pins: 11 LEDs, six receiver channels and three drivers need 54 digital pins, not 14.</p>
+    <div class="two">
+      <div class="tblw rv"><table>
+        <thead><tr><th>Part</th><th>Qty</th><th>Job</th></tr></thead>
+        <tbody>
+        <tr><td>Arduino Mega 2560</td><td class="q">1</td><td>The brain: reads the remote, controls everything</td></tr>
+        <tr><td>37GB-545 motor, 24 V, 120 rpm</td><td class="q">4</td><td>Four-wheel drive</td></tr>
+        <tr><td>BTS7960 driver, 43 A</td><td class="q">2</td><td>One for the left motors, one for the right</td></tr>
+        <tr><td>HY05-50 linear actuator, 12 V</td><td class="q">1</td><td>Lifts the bed</td></tr>
+        <tr><td>L298N driver</td><td class="q">1</td><td>Drives the actuator up and down</td></tr>
+        <tr><td>LM2596 step-down</td><td class="q">1</td><td>Turns 12 V into 5 V for the Mega and modules</td></tr>
+        <tr><td>HotRC DS600 remote + receiver</td><td class="q">1</td><td>Six-channel remote control</td></tr>
+        <tr><td>Seeed XIAO ESP32-C3</td><td class="q">1</td><td>Wi-Fi control from a phone</td></tr>
+        <tr><td>LEDs</td><td class="q">11</td><td>Headlights, tail lights, turn signals</td></tr>
+        <tr><td>18650 cells</td><td class="q">9</td><td>Power, in three 3-cell holders</td></tr>
+        </tbody></table></div>
+      <div class="packs rv">
+        <div class="pack"><p class="eyebrow">Motor pack</p><div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>≈ 24 V</h3><p>Six cells in series (22.2 V nominal, 25.2 V full) feed the four motors through the two BTS7960 drivers. Protected by a 15 A fuse.</p></div>
+        <div class="pack"><p class="eyebrow">Electronics pack</p><div class="cells e"><i></i><i></i><i></i></div><h3>≈ 12 V</h3><p>Three cells (11.1 V nominal, 12.6 V full) run the actuator, the Mega and the modules. Protected by a 5 A fuse.</p></div>
+        <div class="pack"><p class="eyebrow">Safety</p><p style="margin-top:8px">Both packs share a common ground, and one 2-pole switch turns the whole truck on and off. Thick wires carry motor power; thin wires carry signals only.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="made" id="made">
+  <div class="wrap">
+    <p class="eyebrow rv">Built by hand</p>
+    <h2 class="rv">Every single part.<br><span class="grad">Made by us.</span></h2>
+    <p class="lede rv" style="margin-top:18px">The whole steel structure came from one sheet of 1.5 mm low-carbon steel. We finished the CAD model in SolidWorks before cutting any metal, then drew every part on the sheet, packed close to save material.</p>
+    <figure class="plan rv"><img src="img/plan.webp" alt="Cutting plan showing all steel parts nested on one sheet" loading="lazy"><figcaption><span>Sheet <b>1000 × 480 mm</b></span><span>Pieces <b>39</b></span><span>Sheet used <b>44%</b></span><span>Thickness <b>1.5 mm</b></span></figcaption></figure>
+    <ol class="proc">
+      <li class="rv"><h3>Designed</h3><p>95 parts and two assemblies in SolidWorks, mated so the bed tips from 0° to 44.5°.</p></li>
+      <li class="rv"><h3>Cut</h3><p>Bulkheads, plates and decks cut by hand. Load-carrying parts doubled to 3 mm.</p></li>
+      <li class="rv"><h3>CNC</h3><p>Swing arms, hinge towers, shock towers, motor plates and the chassis tray.</p></li>
+      <li class="rv"><h3>Ground</h3><p>Every CNC edge cleaned on the bench grinder, then finished by hand with a file.</p></li>
+      <li class="rv"><h3>Drilled</h3><p>Bolt, pivot and hinge holes on the drill press. Large motor and wiring holes on a press.</p></li>
+      <li class="rv"><h3>Welded</h3><p>Clamped, tack-welded, then short welds and spot welds so the thin sheet would not burn or bend.</p></li>
+      <li class="rv"><h3>3D printed</h3><p>Bed halves, canopy, cab and spacers in PLA, joined with printed splice plates.</p></li>
+      <li class="rv"><h3>Wired</h3><p>Rebuilt one stage at a time, each checked with a multimeter before the next.</p></li>
+      <li class="rv"><h3>Bolted</h3><p>M3, M4 and M6 bolts with nyloc nuts, so nothing loosens from vibration.</p></li>
+    </ol>
+    <p class="eyebrow rv" style="margin-top:48px">95 parts, by origin</p>
+    <div class="bom rv" role="img" aria-label="27 steel parts, 26 3D printed, 22 bought, 20 bolts and pins">
+      <div style="flex:27;background:#d9d2c6"><b>27</b>Steel</div><div style="flex:26;background:var(--hot)"><b>26</b>3D printed</div><div style="flex:22;background:var(--hot2)"><b>22</b>Bought</div><div style="flex:20;background:#8f887c"><b>20</b>Bolts &amp; pins</div>
+    </div>
+    <div class="photos">
+      <figure class="rv"><img src="img/bench.webp" alt="The real truck on the workbench during wiring" loading="lazy"><figcaption>The real truck, on the bench</figcaption></figure>
+      <figure class="rv"><img src="img/chassis.webp" alt="Welded steel chassis with the printed bed on top" loading="lazy"><figcaption>Welded chassis, bed test fit</figcaption></figure>
+      <figure class="rv"><img src="img/wiring.webp" alt="Motor drivers and Arduino being wired on a table" loading="lazy"><figcaption>Drivers on the table</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="broke">
+  <div class="wrap">
+    <p class="eyebrow rv">The hard part</p>
+    <h2 class="rv">What broke.<br><span class="grad">What we did.</span></h2>
+    <p class="lede rv" style="margin-top:18px">The hardest part of the whole project was a piece the size of a bolt head: the 24 mm hex that joins each motor shaft to its wheel.</p>
+    <div class="hexs">
+      <div class="hx bad rv"><em>Attempt 1 · failed</em><h3>Buy it</h3><p>We searched shops all over Lebanon for a 24 mm wheel hex. Nobody had one, and there was no time left to import.</p></div>
+      <div class="hx bad rv"><em>Attempt 2 · failed</em><h3>Print it</h3><p>Printed at 100% infill, then drilled and threaded. Every print cracked under the truck's weight and full motor torque.</p></div>
+      <div class="hx ok rv"><em>Attempt 3 · worked</em><h3>Make it</h3><p>Steel M16 bolt heads are 24 mm across the flats. We drilled and threaded four of them to fit the motor shaft and wheel bolt.</p></div>
+    </div>
+    <div class="fix rv">
+      <details open><summary><span>01</span>No wheels above 15 cm</summary><div class="a"><p><b>Cause</b>Not sold in Lebanon. More than 20 shops searched.</p><p><b>Fix</b>Ordered HPI #4741 Sand Buster paddle wheels from Amazon.</p></div></details>
+      <details><summary><span>02</span>Rough CNC parts</summary><div class="a"><p><b>Cause</b>Burrs, uneven edges and holes that were not round.</p><p><b>Fix</b>Bench grinder on every edge, then filing by hand.</p></div></details>
+      <details><summary><span>03</span>Welding thin sheet</summary><div class="a"><p><b>Cause</b>1.5 mm steel burns through and bends with heat.</p><p><b>Fix</b>Clamping, tack welds, short welds and spot welds, then grinding.</p></div></details>
+      <details><summary><span>04</span>Motors too weak</summary><div class="a"><p><b>Cause</b>12 V, 100 rpm motors could not pull the truck out of the gap.</p><p><b>Fix</b>Four 37GB-545 motors at 24 V and 120 rpm.</p></div></details>
+      <details><summary><span>05</span>Not enough battery</summary><div class="a"><p><b>Cause</b>Six cells were too few for four motors and the electronics.</p><p><b>Fix</b>Nine cells in two packs: 24 V for motors, 12 V for electronics.</p></div></details>
+      <details><summary><span>06</span>Burnt wires</summary><div class="a"><p><b>Cause</b>Thin hook-up wires on high-current motor lines overheated and melted.</p><p><b>Fix</b>Thicker power wires and a fuse on each pack.</p></div></details>
+      <details><summary><span>07</span>Burnt Mega and drivers</summary><div class="a"><p><b>Cause</b>A wiring fault let high voltage reach the board. Both BTS7960 drivers were damaged too.</p><p><b>Fix</b>New parts, separated power and staged re-wiring with a multimeter.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section id="lessons" style="padding-top:0">
+  <div class="wrap">
+    <p class="eyebrow rv">Lessons</p>
+    <h2 class="rv">What the truck<br><span class="grad">taught us.</span></h2>
+    <div class="less">
+      <div class="rv"><h3>Design before cutting</h3><p>Finishing the CAD first let us place every part on one sheet and check that everything fits.</p></div>
+      <div class="rv"><h3>CNC is not the last step</h3><p>Grinding and filing every edge took real time and has to be planned.</p></div>
+      <div class="rv"><h3>Thin sheet needs care</h3><p>Clamping, tack welds, short welds and grinding gave a straight, strong frame.</p></div>
+      <div class="rv"><h3>Material for the load</h3><p>Printed hexes cracked even at 100% infill. Only metal carries weight and torque together.</p></div>
+      <div class="rv"><h3>Source parts early</h3><p>Wheels and hexes were not available locally, and importing takes weeks.</p></div>
+      <div class="rv"><h3>Check torque first</h3><p>Flat ground is easy. Climbing out of a gap with big wheels and a load needs far more.</p></div>
+    </div>
+    <div class="big rv">
+      <div><p class="eyebrow">The major lesson</p><h3 style="font-size:clamp(36px,4.6vw,64px);font-weight:900;margin-top:10px">Wire everything outside the truck first.</h3><p style="color:#cfc8bd;margin-top:14px">A module that fails on the table takes minutes to replace. The same module glued under a deck takes hours, and can damage the parts around it.</p></div>
+      <ol><li>Lay out all the electronics on a table, outside the truck.</li><li>Connect them with temporary wires and test each stage with a multimeter.</li><li>Only when everything works, glue, solder and fix the modules.</li><li>Then build it into the truck: thick wires for motor power, thin wires for signals.</li></ol>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <div class="wrap">
+    <p class="eyebrow rv">Six engineers</p>
+    <h2 class="rv">One <span class="grad">team.</span></h2>
+    <div class="team">
+      <div class="eng rv"><img src="img/hussein_itani.webp" alt="Hussein Itani" loading="lazy"><div><h3>Hussein Itani</h3><p>CAD &amp; design</p></div></div>
+      <div class="eng rv"><img src="img/ryan_audi.webp" alt="Ryan Audi" loading="lazy"><div><h3>Ryan Audi</h3><p>Cutting &amp; bending</p></div></div>
+      <div class="eng rv"><img src="img/tarek_mardini.webp" alt="Tarek Mardini" loading="lazy"><div><h3>Tarek Mardini</h3><p>Turning, milling &amp; welding</p></div></div>
+      <div class="eng rv"><img src="img/paolo_maatouk.webp" alt="Paolo Maatouk" loading="lazy"><div><h3>Paolo Maatouk</h3><p>Power &amp; wiring</p></div></div>
+      <div class="eng rv"><img src="img/edouard_nakhle.webp" alt="Edouard Nakhle" loading="lazy"><div><h3>Edouard Nakhle</h3><p>Electronics</p></div></div>
+      <div class="eng rv"><img src="img/gio_boustany.webp" alt="Gio Boustany" loading="lazy"><div><h3>Gio Boustany</h3><p>Assembly</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="buy" id="buy">
+  <div class="wrap g">
+    <img class="rv" src="img/truck.webp" alt="Monster Dump Truck seen from above" loading="lazy">
+    <div class="rv">
+      <p class="eyebrow">Order now</p>
+      <h2>One of one.</h2>
+      <p class="price grad num">$499</p>
+      <ul>
+        <li>The truck, hand-built and tested on sand</li>
+        <li>Handheld remote and Wi-Fi phone control</li>
+        <li>Sonar, edge, tilt and signal-loss protection</li>
+        <li>Signed by the six engineers who made it</li>
+      </ul>
+      <button class="btn" data-buy>Buy now</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap f">
+    <div><a class="logo" href="#top" style="text-decoration:none"><i></i>MONSTER</a><p style="margin-top:10px">Monster Dump Truck · Group I · MECH 421 Manufacturing Processes I<br>American University of Beirut · Professor: Dr. R. Fayad · 2026</p></div>
+    <p>Hussein Itani · Ryan Audi · Tarek Mardini · Paolo Maatouk · Edouard Nakhle · Gio Boustany</p>
+  </div>
+</footer>
+
+<dialog id="order" aria-labelledby="ot">
+  <form id="of">
+    <div class="row"><h3 id="ot">Reserve yours</h3><button type="button" class="btn ghost sm" id="ox">Close</button></div>
+    <p class="note">Monster Dump Truck · one of one · <b style="color:var(--hot)">$499</b></p>
+    <label for="on">Full name<input id="on" name="name" required autocomplete="name"></label>
+    <label for="oe">Email<input id="oe" name="email" type="email" required autocomplete="email"></label>
+    <label for="oc">Colour<select id="oc" name="colour"><option>Workshop orange</option></select></label>
+    <button class="btn" type="submit">Place order</button>
+    <p class="note">This page has no checkout yet. Nothing is charged and nothing is sent.</p>
+  </form>
+  <div id="done"><h3>You're first in line.</h3><p id="dm"></p><button class="btn" id="dx" type="button">Back to the truck</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="build3d.js"></script>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// fit the wordmark to the container width
+const wd=$('.word'); function fit(){wd.style.fontSize='100px'; wd.style.width='max-content'; const w=wd.getBoundingClientRect().width; wd.style.width=''; const cs=getComputedStyle(wd.parentNode), a=wd.parentNode.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); wd.style.fontSize=Math.max(60,Math.min(100*a/w, innerHeight*.56))+'px'} fit(); addEventListener('resize',fit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
+
+// ticker
+const items=['<b>95</b> parts','<b>9</b> cells','<b>39</b> pieces, one sheet','<b>1.5 mm</b> steel','<b>4 × 24 V</b> motors','<b>44.5°</b> dump bed','<b>2 kg</b> payload','<b>11</b> LEDs','<b>170 mm</b> paddle tyres','<b>54 mm</b> wheel offset','One of one'];
+$('#tick').innerHTML=(items.map(t=>`<span>${t}</span>`).join('')).repeat(2);
+
+function onScroll(){
+  const y=scrollY, max=document.documentElement.scrollHeight-innerHeight;
+  $('#bar').style.transform=`scaleX(${max>0?y/max:0})`;
+  $('#nav').classList.toggle('solid',y>40);
+  if(!reduce) $('#heroBg').style.transform=`scale(1.08) translateY(${Math.min(y,900)*.18}px)`;
+  if(!reduce) $$('.feat .pic img').forEach(im=>{const b=im.parentNode.getBoundingClientRect(); if(b.bottom>0&&b.top<innerHeight) im.style.transform=`translateY(${-(b.top/innerHeight)*8-4}%)`});
+}
+let tk=false; addEventListener('scroll',()=>{if(!tk){tk=true; requestAnimationFrame(()=>{onScroll(); tk=false})}},{passive:true});
+addEventListener('resize',onScroll); onScroll();
+
+// reveal + count-up
+const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; e.target.classList.add('in'); io.unobserve(e.target);
+  $$('[data-n]',e.target).forEach(n=>{ if(reduce) return; const to=+n.dataset.n, d=+(n.dataset.d||0), t0=performance.now();
+    (function f(t){const k=Math.min(1,(t-t0)/1100), v=to*(1-Math.pow(1-k,3)); n.textContent=v.toFixed(d); if(k<1) requestAnimationFrame(f); else n.textContent=to.toFixed(d)})(t0) }) }),{threshold:.18});
+$$('.rv').forEach((e,i)=>{e.style.transitionDelay=(i%4)*70+'ms'; io.observe(e)});
+
+// gap rig
+const rig=$('#rig'); $$('.seg button').forEach(b=>b.addEventListener('click',()=>{ $$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); rig.style.setProperty('--g',b.dataset.g+'px'); $('#gapOut').textContent=b.dataset.g+' mm gap' }));
+
+// order sheet (front end only)
+const dlg=$('#order'), form=$('#of'), done=$('#done');
+$$('[data-buy]').forEach(b=>b.addEventListener('click',()=>{form.style.display='';done.style.display='none'; dlg.showModal ? dlg.showModal() : dlg.setAttribute('open','')}));
+const close=()=>dlg.close ? dlg.close() : dlg.removeAttribute('open');
+$('#ox').addEventListener('click',close); $('#dx').addEventListener('click',close);
+dlg.addEventListener('click',e=>{if(e.target===dlg) close()});
+form.addEventListener('submit',e=>{e.preventDefault(); const n=$('#on').value.trim().split(' ')[0]||'there';
+  $('#dm').textContent=`Thanks, ${n}. This is a demo page with no checkout, so no order was sent and nothing was charged. Talk to any of the six engineers to make it real.`;
+  form.style.display='none'; done.style.display='block'});
+})();
+</script>
+</body>
+</html>
